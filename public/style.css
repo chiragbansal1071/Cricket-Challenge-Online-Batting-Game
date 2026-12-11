@@ -183,16 +183,126 @@ input:focus-visible {
   margin-bottom: 10px;
 }
 
-.local-pill {
+.local-pill,
+.status-pill {
   display: inline-block;
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.06em;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: rgba(56, 189, 248, 0.15);
   color: var(--info);
   border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.status-pill.cloud {
+  background: rgba(34, 197, 94, 0.16);
+  color: var(--accent);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.status-pill.offline {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.status-pill.syncing {
+  background: rgba(250, 204, 21, 0.15);
+  color: var(--gold);
+  border-color: rgba(250, 204, 21, 0.4);
+}
+
+.cloud-save-status {
+  font-size: 0.88rem;
+  margin: -6px 0 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.cloud-save-status.saved {
+  color: var(--accent);
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.cloud-save-status.error {
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+/* Field Placement Modal & Top-Down Diagram */
+.field-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 14, 11, 0.82);
+  backdrop-filter: blur(5px);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+  padding: 16px;
+}
+
+.field-modal {
+  max-width: 440px;
+  width: 100%;
+  display: grid;
+  gap: 12px;
+}
+
+.field-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.preset-btn {
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.preset-btn.active {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.field-diagram-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+#fieldDiagramCanvas {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: grab;
+  touch-action: none;
+}
+
+#fieldDiagramCanvas:active {
+  cursor: grabbing;
+}
+
+.field-help {
+  margin-bottom: 0;
+  text-align: center;
 }
 
 /* Start Screen */
@@ -237,11 +347,61 @@ input:focus-visible {
   margin-bottom: 18px;
 }
 
-.nickname-form label {
+.nickname-form label,
+.diff-label {
   display: block;
   font-size: 0.9rem;
   font-weight: 600;
   margin-bottom: 6px;
+}
+
+.difficulty-picker {
+  margin-top: 8px;
+}
+
+.difficulty-group {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.diff-btn {
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.diff-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.diff-btn.active {
+  background: rgba(34, 197, 94, 0.18);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.diff-desc {
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.diff-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--gold);
 }
 
 .input-row {
@@ -587,6 +747,108 @@ kbd {
 .guidance-text {
   font-size: 0.86rem;
   color: var(--muted);
+}
+
+/* HUD Shot Timing & Accuracy Meter */
+.hud-timing-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hud-timing-box.perfect-flash {
+  border-color: var(--accent);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+}
+
+.hud-timing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.hud-timing-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.timing-pill,
+.accuracy-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.timing-pill.perfect {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.timing-pill.good {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.timing-pill.early,
+.timing-pill.late {
+  color: #fca5a5;
+  border-color: var(--danger);
+}
+
+.accuracy-pill {
+  color: var(--info);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.hud-timing-track {
+  position: relative;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.hud-timing-good {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  background: rgba(250, 204, 21, 0.45);
+  border-radius: 999px;
+}
+
+.hud-timing-perfect {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.hud-timing-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: #ffffff;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  left: 0%;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
 }
 
 .shot-pad {

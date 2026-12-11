@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /leaderboard/{userId} {
+      // Authenticated players (including anonymous sessions) can read the global leaderboard
+      allow read: if request.auth != null;
+
+      // Helper to validate exact schema and field constraints
+      function isValidLeaderboardPayload(data) {
+        return data.keys().hasAll(['playerName', 'bestScore', 'updatedAt'])
+          && data.keys().hasOnly(['playerName', 'bestScore', 'updatedAt'])
+          && data.playerName is string
+          && data.playerName.size() >= 1
+          && data.playerName.size() <= 20
+          && data.bestScore is int
+          && data.bestScore >= 0
+          && data.bestScore <= 432
+          && data.updatedAt == request.time;
+      }
+
+      // Players may create only their own UID document
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && isValidLeaderboardPayload(request.resource.data);
+
+      // Players may update only their own UID document, and bestScore must strictly increase
+      allow update: if request.auth != null
+        && request.auth.uid == userId
+        && isValidLeaderboardPayload(request.resource.data)
+        && request.resource.data.bestScore > resource.data.bestScore;
+
+      // Deletes are never permitted from clients
+      allow delete: if false;
+    }
+
+    // Deny access to any other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

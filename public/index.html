@@ -19,10 +19,14 @@
       </div>
 
       <div class="top-actions">
+        <span id="cloudStatusBadge" class="status-pill syncing" title="Cloud leaderboard and save status">SYNCING...</span>
         <span id="playerBadge" class="player-badge hidden"></span>
         <button id="muteBtn" class="btn btn-icon" type="button" aria-label="Toggle sound" title="Mute / Unmute Sound (M)">
           <span id="muteIcon">🔊</span>
           <span class="btn-label-sm" id="muteText">Sound On</span>
+        </button>
+        <button id="fieldBtn" class="btn btn-secondary" type="button" title="View &amp; Adjust Field Placement (F)">
+          🗺 Field
         </button>
         <button id="pauseBtn" class="btn btn-secondary hidden" type="button" title="Pause / Resume (P)">
           ⏸ Pause
@@ -50,14 +54,25 @@
               <input
                 id="nicknameInput"
                 type="text"
-                maxlength="18"
-                placeholder="Enter your batting name..."
+                maxlength="20"
+                placeholder="Enter your batting name (1-20 chars)..."
                 autocomplete="nickname"
                 required
               />
               <button type="submit" class="btn btn-primary btn-lg">Start Match ▶</button>
             </div>
             <p id="nicknameError" class="error-text" role="alert"></p>
+
+            <div class="difficulty-picker">
+              <span class="diff-label">Difficulty Level:</span>
+              <div class="difficulty-group" role="group" aria-label="Select difficulty level">
+                <button type="button" class="diff-btn" data-diff="easy">Easy</button>
+                <button type="button" class="diff-btn active" data-diff="medium">Medium</button>
+                <button type="button" class="diff-btn" data-diff="hard">Hard</button>
+                <button type="button" class="diff-btn" data-diff="expert">Expert</button>
+              </div>
+              <p id="difficultyDesc" class="muted small-note diff-desc">Moderate speed, noticeable swing/spin, normal timing window.</p>
+            </div>
           </form>
 
           <div class="personal-best-banner">
@@ -77,7 +92,10 @@
               No extras or no-balls; max 6 runs per ball (432 max).
             </li>
             <li>
-              <strong>Watch the Line:</strong> Each ball is bowled on <em>Off</em>, <em>Middle</em>, or <em>Leg</em> stump.
+              <strong>Watch the Line &amp; Bowling Type:</strong> Deliveries vary across <em>Fast Seam</em>, <em>Swing</em>, <em>Yorker</em>, <em>Bouncer</em>, and <em>Spin</em> on <em>Off</em>, <em>Middle</em>, or <em>Leg</em> stump.
+            </li>
+            <li>
+              <strong>Active Fielders:</strong> 9 outfielders rotate across overs (Attacking Ring, Balanced, Boundary Guard). Fielders chase shots, stop boundaries, and take catches on mistimed lofts!
             </li>
             <li>
               <strong>Pick Shot Direction:</strong>
@@ -96,11 +114,11 @@
 
         <section class="card leaderboard-card">
           <div class="card-header-row">
-            <h3>Leaderboard</h3>
-            <span class="local-pill" title="Scores are saved in your browser until Firebase is connected">LOCAL</span>
+            <h3>Global Leaderboard</h3>
+            <span id="startLeaderboardPill" class="status-pill syncing">SYNCING...</span>
           </div>
-          <p class="muted small-note">
-            Saved locally in this browser. Ready for Firebase Auth &amp; Firestore sync later.
+          <p id="startLeaderboardNote" class="muted small-note">
+            Top 10 players by best score (Cloud Firestore).
           </p>
           <ol id="startLeaderboardList" class="leaderboard-list"></ol>
         </section>
@@ -117,6 +135,8 @@
           </div>
           <div class="score-sub">
             <span id="scoreOvers">0.0 / 12.0 ov</span>
+            <span class="dot-sep">•</span>
+            <span id="scoreDifficulty" class="diff-pill">Medium</span>
             <span class="dot-sep">•</span>
             <span id="scoreStatus">Innings in Progress</span>
           </div>
@@ -180,6 +200,22 @@
             </p>
           </div>
 
+          <!-- Visible Shot Timing Meter & Accuracy Readout -->
+          <div class="hud-timing-box" id="hudTimingBox" aria-label="Shot timing meter">
+            <div class="hud-timing-header">
+              <span class="muted">Shot Timing</span>
+              <div class="hud-timing-badges">
+                <span id="hudTimingBadge" class="timing-pill">READY</span>
+                <span id="hudAccuracyBadge" class="accuracy-pill">Acc: —</span>
+              </div>
+            </div>
+            <div id="hudTimingTrack" class="hud-timing-track">
+              <div id="hudTimingGood" class="hud-timing-good"></div>
+              <div id="hudTimingPerfect" class="hud-timing-perfect"></div>
+              <div id="hudTimingNeedle" class="hud-timing-needle"></div>
+            </div>
+          </div>
+
           <!-- Directional Shot Pad (Mouse & Touch Friendly) -->
           <div class="shot-pad" role="group" aria-label="Batting shot direction controls">
             <button id="btnShotUp" class="shot-btn shot-up" type="button" data-dir="up">
@@ -231,6 +267,7 @@
             <span id="finalScore" class="final-score-num">0 / 0</span>
             <span id="finalOvers" class="final-overs">in 0.0 overs</span>
           </div>
+          <p id="cloudSaveStatus" class="cloud-save-status muted">Checking cloud save...</p>
 
           <div class="summary-stats">
             <div class="stat-box">
@@ -259,11 +296,11 @@
 
         <section class="card leaderboard-card">
           <div class="card-header-row">
-            <h3>Leaderboard</h3>
-            <span class="local-pill">LOCAL</span>
+            <h3>Global Leaderboard</h3>
+            <span id="endLeaderboardPill" class="status-pill syncing">SYNCING...</span>
           </div>
-          <p class="muted small-note">
-            Local device scores only. Connect Firebase Auth &amp; Firestore later for global rankings.
+          <p id="endLeaderboardNote" class="muted small-note">
+            Top 10 players by best score (Cloud Firestore).
           </p>
           <ol id="endLeaderboardList" class="leaderboard-list"></ol>
         </section>
@@ -271,6 +308,34 @@
     </main>
   </div>
 
+  <!-- FIELD PLACEMENT MODAL (Available before & during match) -->
+  <div id="fieldModal" class="field-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fieldModalTitle">
+    <div class="field-modal card">
+      <div class="card-header-row">
+        <div>
+          <h3 id="fieldModalTitle">Field Placement</h3>
+          <p id="fieldModeStatus" class="muted small-note">Mode: Balanced Field (5 Ring • 4 Deep)</p>
+        </div>
+        <button id="closeFieldModalBtn" class="btn btn-primary" type="button">Done</button>
+      </div>
+
+      <div class="field-presets" role="group" aria-label="Field placement presets">
+        <button type="button" class="preset-btn" data-preset="attacking">Attacking</button>
+        <button type="button" class="preset-btn active" data-preset="balanced">Balanced</button>
+        <button type="button" class="preset-btn" data-preset="defensive">Defensive</button>
+      </div>
+
+      <div class="field-diagram-wrap">
+        <canvas id="fieldDiagramCanvas" width="380" height="380" aria-label="Top-down cricket field placement diagram"></canvas>
+      </div>
+
+      <p class="muted small-note field-help">
+        Drag any of the 9 outfielders to customize gaps. Bowler and Wicketkeeper (WK) stay fixed.
+      </p>
+    </div>
+  </div>
+
+  <script type="module" src="firebase.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
