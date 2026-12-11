@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cricket Challenge — 12-Over Batting Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🏏</span>
+        <div>
+          <h1>Cricket Challenge</h1>
+          <p class="subtitle">12-Over Limited-Overs Batting</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span id="playerBadge" class="player-badge hidden"></span>
+        <button id="muteBtn" class="btn btn-icon" type="button" aria-label="Toggle sound" title="Mute / Unmute Sound (M)">
+          <span id="muteIcon">🔊</span>
+          <span class="btn-label-sm" id="muteText">Sound On</span>
+        </button>
+        <button id="pauseBtn" class="btn btn-secondary hidden" type="button" title="Pause / Resume (P)">
+          ⏸ Pause
+        </button>
+        <button id="homeBtn" class="btn btn-ghost hidden" type="button" title="Back to Start Screen">
+          🏠 Menu
+        </button>
+      </div>
+    </header>
+
+    <!-- START / NICKNAME SCREEN -->
+    <main id="startScreen" class="screen active">
+      <div class="start-grid">
+        <section class="card hero-card">
+          <div class="card-badge">12 Overs • 10 Wickets • Max 432 Runs</div>
+          <h2>Step Up to the Crease</h2>
+          <p class="lead">
+            Face 72 legal deliveries in a fast, skill-based batting challenge.
+            Read the bowler's line, watch the timing bar, and pick the right shot direction.
+          </p>
+
+          <form id="startForm" class="nickname-form" novalidate>
+            <label for="nicknameInput">Player Nickname <span class="muted">(stored locally)</span></label>
+            <div class="input-row">
+              <input
+                id="nicknameInput"
+                type="text"
+                maxlength="18"
+                placeholder="Enter your batting name..."
+                autocomplete="nickname"
+                required
+              />
+              <button type="submit" class="btn btn-primary btn-lg">Start Match ▶</button>
+            </div>
+            <p id="nicknameError" class="error-text" role="alert"></p>
+          </form>
+
+          <div class="personal-best-banner">
+            <div>
+              <span class="pb-label">Your Personal Best (Local)</span>
+              <strong id="startPersonalBest">No innings played yet</strong>
+            </div>
+            <span class="local-pill">LOCAL STORAGE</span>
+          </div>
+        </section>
+
+        <section class="card rules-card">
+          <h3>How Timing &amp; Direction Work</h3>
+          <ul class="rules-list">
+            <li>
+              <strong>Match Rules:</strong> 12 overs (6 legal balls/over = 72 balls max), 10 wickets.
+              No extras or no-balls; max 6 runs per ball (432 max).
+            </li>
+            <li>
+              <strong>Watch the Line:</strong> Each ball is bowled on <em>Off</em>, <em>Middle</em>, or <em>Leg</em> stump.
+            </li>
+            <li>
+              <strong>Pick Shot Direction:</strong>
+              <ul>
+                <li><kbd>↑</kbd> <strong>Straight / Loft:</strong> Best vs <em>Middle</em>. High reward (4 or 6) on good timing; risky if mistimed.</li>
+                <li><kbd>→</kbd> <strong>Off-Side Drive:</strong> Best vs <em>Off</em> stump deliveries (1–6 runs).</li>
+                <li><kbd>←</kbd> <strong>Leg-Side Flick/Pull:</strong> Best vs <em>Leg</em> stump deliveries (1–6 runs).</li>
+                <li><kbd>↓</kbd> <strong>Defend:</strong> Safe block against any line (0 or 1 run).</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Timing Window:</strong> Swing when the marker enters the green <strong>PERFECT</strong> zone for boundaries (4 or 6). Early/late swings risk edges or getting bowled!
+            </li>
+          </ul>
+        </section>
+
+        <section class="card leaderboard-card">
+          <div class="card-header-row">
+            <h3>Leaderboard</h3>
+            <span class="local-pill" title="Scores are saved in your browser until Firebase is connected">LOCAL</span>
+          </div>
+          <p class="muted small-note">
+            Saved locally in this browser. Ready for Firebase Auth &amp; Firestore sync later.
+          </p>
+          <ol id="startLeaderboardList" class="leaderboard-list"></ol>
+        </section>
+      </div>
+    </main>
+
+    <!-- MATCH SCREEN -->
+    <main id="matchScreen" class="screen">
+      <!-- Live Scoreboard -->
+      <section class="scoreboard card" aria-label="Live Match Scoreboard">
+        <div class="score-main">
+          <div class="score-big">
+            <span id="scoreRuns">0</span><span class="slash">/</span><span id="scoreWickets">0</span>
+          </div>
+          <div class="score-sub">
+            <span id="scoreOvers">0.0 / 12.0 ov</span>
+            <span class="dot-sep">•</span>
+            <span id="scoreStatus">Innings in Progress</span>
+          </div>
+        </div>
+
+        <div class="score-stats">
+          <div class="stat-box">
+            <span class="stat-label">Balls Left</span>
+            <strong id="statBallsLeft">72</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Wickets Left</span>
+            <strong id="statWicketsLeft">10</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Run Rate</span>
+            <strong id="statRunRate">0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Personal Best</span>
+            <strong id="statPersonalBest">—</strong>
+          </div>
+        </div>
+
+        <div class="over-tracker">
+          <span class="stat-label">This Over</span>
+          <div id="overBalls" class="over-balls" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Pitch & Gameplay Canvas + Controls -->
+      <section class="play-area">
+        <div class="canvas-wrapper card">
+          <canvas id="pitchCanvas" width="900" height="520" aria-label="Cricket pitch gameplay area"></canvas>
+
+          <!-- Outcome / Delivery Telemetry Overlay -->
+          <div id="outcomeBanner" class="outcome-banner hidden" aria-live="assertive"></div>
+
+          <!-- Pause Overlay -->
+          <div id="pauseOverlay" class="pause-overlay hidden">
+            <div class="pause-modal">
+              <h3>Match Paused</h3>
+              <p>Take a breather. Your innings progress is safe.</p>
+              <div class="pause-actions">
+                <button id="resumeBtn" class="btn btn-primary" type="button">▶ Resume Match</button>
+                <button id="restartMatchBtn" class="btn btn-secondary" type="button">↻ Restart Innings</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Guidance Panel -->
+        <aside class="controls-panel card">
+          <div class="delivery-info">
+            <div class="info-pill">
+              <span class="muted">Next / Current Ball:</span>
+              <strong id="ballTelemetry">Ready</strong>
+            </div>
+            <p id="guidanceText" class="guidance-text">
+              Watch the ball approach the crease. Press an Arrow key or tap a shot button when the marker hits the green zone!
+            </p>
+          </div>
+
+          <!-- Directional Shot Pad (Mouse & Touch Friendly) -->
+          <div class="shot-pad" role="group" aria-label="Batting shot direction controls">
+            <button id="btnShotUp" class="shot-btn shot-up" type="button" data-dir="up">
+              <span class="arrow">↑</span>
+              <span class="shot-name">Straight</span>
+              <span class="shot-hint">Loft / Drive</span>
+            </button>
+            <div class="shot-middle-row">
+              <button id="btnShotLeft" class="shot-btn shot-left" type="button" data-dir="left">
+                <span class="arrow">←</span>
+                <span class="shot-name">Leg Side</span>
+                <span class="shot-hint">Flick / Pull</span>
+              </button>
+              <button id="btnShotDown" class="shot-btn shot-down" type="button" data-dir="down">
+                <span class="arrow">↓</span>
+                <span class="shot-name">Defend</span>
+                <span class="shot-hint">Safe Block</span>
+              </button>
+              <button id="btnShotRight" class="shot-btn shot-right" type="button" data-dir="right">
+                <span class="arrow">→</span>
+                <span class="shot-name">Off Side</span>
+                <span class="shot-hint">Drive / Cut</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-legend">
+            <h4>Control Legend</h4>
+            <div class="legend-grid">
+              <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> Play Shot</span>
+              <span><kbd>P</kbd> Pause / Resume</span>
+              <span><kbd>M</kbd> Mute / Unmute</span>
+              <span><strong>Mouse / Touch:</strong> Tap buttons or click pitch direction</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- INNINGS OVER / GAME OVER SCREEN -->
+    <main id="gameOverScreen" class="screen">
+      <div class="gameover-grid">
+        <section class="card summary-card">
+          <div id="newRecordBadge" class="record-badge hidden">🏆 NEW PERSONAL BEST!</div>
+          <h2>Innings Complete</h2>
+          <p id="inningsEndReason" class="lead"></p>
+
+          <div class="final-score-hero">
+            <span id="finalScore" class="final-score-num">0 / 0</span>
+            <span id="finalOvers" class="final-overs">in 0.0 overs</span>
+          </div>
+
+          <div class="summary-stats">
+            <div class="stat-box">
+              <span class="stat-label">Run Rate</span>
+              <strong id="finalRunRate">0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">4s / 6s</span>
+              <strong id="finalBoundaries">0 / 0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Dot Balls</span>
+              <strong id="finalDots">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Personal Best</span>
+              <strong id="finalPersonalBest">0</strong>
+            </div>
+          </div>
+
+          <div class="gameover-actions">
+            <button id="playAgainBtn" class="btn btn-primary btn-lg" type="button">🏏 Play New Innings</button>
+            <button id="changePlayerBtn" class="btn btn-secondary" type="button">Change Nickname / Menu</button>
+          </div>
+        </section>
+
+        <section class="card leaderboard-card">
+          <div class="card-header-row">
+            <h3>Leaderboard</h3>
+            <span class="local-pill">LOCAL</span>
+          </div>
+          <p class="muted small-note">
+            Local device scores only. Connect Firebase Auth &amp; Firestore later for global rankings.
+          </p>
+          <ol id="endLeaderboardList" class="leaderboard-list"></ol>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

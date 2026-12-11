@@ -1,0 +1,23 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Environment & local secrets
+.env
+.env.*
+*.local
+*.pem
+*.key
+
+# Node / Firebase / Build artifacts (future-proofing)
+node_modules/
+npm-debug.log*
+.firebase/
+firebase-debug.log*
+dist/
+build/
